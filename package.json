@@ -1,0 +1,21 @@
+{
+  "name": "elfaklhany-work",
+  "version": "2.0.0",
+  "description": "Elfaklhany Gang Management Bot (Leaves, Tasks & Warnings, Rules)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "deploy": "node deploy-commands.js",
+    "lint": "node test/syntax-check.js",
+    "test": "node test/run-tests.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.0.0",
+    "dotenv": "^16.0.0",
+    "mongoose": "^8.0.0"
+  }
+}
