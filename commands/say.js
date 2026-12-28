@@ -72,6 +72,26 @@ module.exports = {
                     { name: "إيمبد (بوكس بنفسجي)", value: "embed" }
                 )
         )
+        .addIntegerOption((option) =>
+            option
+                .setName("delete_after")
+                .setDescription("حذف الرسالة تلقائياً بعد وقت محدد (اختياري)")
+                .setRequired(false)
+                .addChoices(
+                    { name: "10 ثواني", value: 10 },
+                    { name: "30 ثانية", value: 30 },
+                    { name: "دقيقة واحدة", value: 60 },
+                    { name: "5 دقائق", value: 300 },
+                    { name: "10 دقائق", value: 600 },
+                    { name: "15 دقيقة", value: 900 },
+                    { name: "30 دقيقة", value: 1800 },
+                    { name: "ساعة واحدة", value: 3600 },
+                    { name: "3 ساعات", value: 10800 },
+                    { name: "6 ساعات", value: 21600 },
+                    { name: "12 ساعة", value: 43200 },
+                    { name: "24 ساعة (يوم)", value: 86400 }
+                )
+        )
         .setDefaultMemberPermissions(null),
 
     async execute(interaction) {
@@ -96,6 +116,7 @@ module.exports = {
         const mentionChoice = interaction.options.getString("mention") || null;
         const mention = mentionRole ? `<@&${mentionRole.id}>` : mentionChoice;
         const style = interaction.options.getString("style") || "normal";
+        const deleteAfterSeconds = interaction.options.getInteger("delete_after") || 0;
 
         if (!message && !imageUrl && !fileUrls.length) {
             return interaction.reply({
@@ -113,7 +134,14 @@ module.exports = {
         }
 
         try {
-            await sendChannelMessage(channel, message, { title, imageUrl, fileUrls, mention, style });
+            const sentMessage = await sendChannelMessage(channel, message, { title, imageUrl, fileUrls, mention, style });
+
+            if (deleteAfterSeconds > 0 && sentMessage?.delete) {
+                const timer = setTimeout(() => {
+                    sentMessage.delete().catch(() => {});
+                }, deleteAfterSeconds * 1000);
+                if (typeof timer.unref === "function") timer.unref();
+            }
 
             await logSentMessage({
                 senderId: interaction.user.id,
@@ -124,8 +152,17 @@ module.exports = {
                 content: message || "📎 مرفق صورة/ملف"
             });
 
+            const durationLabel =
+                deleteAfterSeconds >= 3600
+                    ? `${deleteAfterSeconds / 3600} ساعة`
+                    : deleteAfterSeconds >= 60
+                        ? `${deleteAfterSeconds / 60} دقيقة`
+                        : `${deleteAfterSeconds} ثانية`;
+
             return interaction.reply({
-                content: "✅ تم الإرسال.",
+                content: deleteAfterSeconds > 0
+                    ? `✅ تم الإرسال. (سيتم حذف الرسالة تلقائياً بعد ${durationLabel})`
+                    : "✅ تم الإرسال.",
                 flags: MessageFlags.Ephemeral
             });
         } catch (error) {
