@@ -7,6 +7,8 @@ const {
     AttachmentBuilder
 } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
+const { ensureCanvasFonts } = require("./canvasFont");
+ensureCanvasFonts();
 
 const LaundryConfig = require("../database/models/LaundryConfig");
 const FormState = require("../database/models/FormState");

@@ -7,6 +7,8 @@ const {
     AttachmentBuilder
 } = require("discord.js");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
+const { ensureCanvasFonts } = require("./canvasFont");
+ensureCanvasFonts();
 
 const RADIO_PANEL_KEY = "radio_control_panel";
 const RADIO_INFO_KEY = "radio_info_message";
@@ -73,7 +75,7 @@ function drawPillBox(ctx, x, y, width, height, text) {
     ctx.stroke();
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "bold 28px sans-serif";
+    ctx.font = "bold 28px Cairo, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(text || "—").slice(0, 22), x + width / 2, y + height / 2 + 1, width - 16);
@@ -112,7 +114,7 @@ async function renderRadioInfoImage({ radioNumber, password, creatorName, create
     ctx.fillStyle = "rgba(18, 6, 32, 0.85)";
     ctx.fillRect(420, 316, 440, 22);
     ctx.fillStyle = "#E9D5FF";
-    ctx.font = "bold 14px sans-serif";
+    ctx.font = "bold 14px Cairo, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(dateTimeText, 640, 327);
