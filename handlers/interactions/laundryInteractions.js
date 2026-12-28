@@ -17,6 +17,7 @@ const {
     renderLaundryPreviewCardBuffer
 } = require("../../utils/laundryForm");
 const { sendDirectMessageWithFallback } = require("../../utils/messaging");
+const { logWebFormUsage } = require("../../utils/webAuditLog");
 
 async function handleLaundryInteraction(interaction) {
     const id = interaction.customId || "";
@@ -118,6 +119,11 @@ async function handleLaundryInteraction(interaction) {
             files: [attachment],
             components: [row]
         });
+        logWebFormUsage(
+            interaction,
+            "laundry_form_use",
+            `استخدم فورم الغسيل (${tier.label}) — مبلغ: $${calc.dirtyAmount.toLocaleString()} (صافي: $${calc.cleanAmount.toLocaleString()})`
+        );
         return true;
     }
 

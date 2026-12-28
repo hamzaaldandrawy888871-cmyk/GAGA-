@@ -12,6 +12,7 @@ const {
 
 const CraftingItem = require("../../database/models/CraftingItem");
 const { buildCraftingCardAttachment } = require("../../utils/craftingForm");
+const { logWebFormUsage } = require("../../utils/webAuditLog");
 
 function buildQuantityButtons(itemId, qty) {
     const decQty = Math.max(1, qty - 1);
@@ -58,6 +59,7 @@ async function handleCraftingInteraction(interaction) {
 
         const payload = await renderItemReplyPayload(item, 1);
         await interaction.editReply(payload);
+        logWebFormUsage(interaction, "crafting_form_use", `اختار من فورم التصنيع: ${item.name} (الكمية: 1)`);
         return true;
     }
 
@@ -111,6 +113,7 @@ async function handleCraftingInteraction(interaction) {
 
         const payload = await renderItemReplyPayload(item, qty);
         await interaction.editReply(payload);
+        logWebFormUsage(interaction, "crafting_form_use", `بحث/حسب في فورم التصنيع: ${item.name} (الكمية: ${qty})`);
         return true;
     }
 
@@ -159,6 +162,7 @@ async function handleCraftingInteraction(interaction) {
         await interaction.deferUpdate();
         const payload = await renderItemReplyPayload(item, qty);
         await interaction.editReply(payload);
+        logWebFormUsage(interaction, "crafting_form_use", `بحث/حسب في فورم التصنيع: ${item.name} (الكمية: ${qty})`);
         return true;
     }
 
